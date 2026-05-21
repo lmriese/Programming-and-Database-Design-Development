@@ -1,0 +1,72 @@
+Run mo lang to sa ssms 
+
+-- Create Database
+CREATE DATABASE nsj_db;
+GO
+
+USE nsj_db;
+GO
+
+-- Create `athletes` Table
+CREATE TABLE athletes (
+    athlete_id INT PRIMARY KEY IDENTITY(1,1),
+    name NVARCHAR(255) NOT NULL,
+    training_plan NVARCHAR(20) CHECK (training_plan IN ('Beginner', 'Intermediate', 'Elite')),
+    weekly_fee DECIMAL(10, 2) NOT NULL,
+    current_weight FLOAT NOT NULL,
+    competition_category NVARCHAR(30) CHECK (competition_category IN ('Heavyweight', 'Light-Heavyweight', 'Middleweight', 'Light-Middleweight', 'Lightweight', 'Flyweight'))
+);
+GO
+
+-- Create `competitions` Table
+CREATE TABLE competitions (
+    competition_id INT PRIMARY KEY IDENTITY(1,1),
+    competition_date DATE NOT NULL,
+    competition_name NVARCHAR(255) NOT NULL
+);
+GO
+
+-- Create `competition_participants` Table
+CREATE TABLE competition_participants (
+    participation_id INT PRIMARY KEY IDENTITY(1,1),
+    competition_id INT NOT NULL,
+    athlete_id INT NOT NULL,
+    FOREIGN KEY (competition_id) REFERENCES competitions(competition_id),
+    FOREIGN KEY (athlete_id) REFERENCES athletes(athlete_id)
+);
+GO
+
+-- Create `invoices` Table
+CREATE TABLE invoices (
+    invoice_id INT PRIMARY KEY IDENTITY(1,1),
+    athlete_id INT NOT NULL,
+    invoice_month DATE NOT NULL,
+    training_fee DECIMAL(10, 2) NOT NULL,
+    competition_fee DECIMAL(10, 2) NOT NULL,
+    coaching_fee DECIMAL(10, 2) NOT NULL,
+    total_fee AS (training_fee + competition_fee + coaching_fee) PERSISTED,
+    FOREIGN KEY (athlete_id) REFERENCES athletes(athlete_id)
+);
+GO
+
+-- Create `private_coaching` Table
+CREATE TABLE private_coaching (
+    coaching_id INT PRIMARY KEY IDENTITY(1,1),
+    athlete_id INT NOT NULL,
+    hours INT CHECK (hours <= 5),
+    coaching_fee DECIMAL(10, 2) NOT NULL,
+    coaching_date DATE NOT NULL,
+    FOREIGN KEY (athlete_id) REFERENCES athletes(athlete_id)
+);
+GO
+
+-- Create `users` Table
+CREATE TABLE users (
+    user_id INT PRIMARY KEY IDENTITY(1,1),
+    username NVARCHAR(255) NOT NULL UNIQUE,
+    password_hash NVARCHAR(255) NOT NULL,
+    role NVARCHAR(10) DEFAULT 'user' CHECK (role IN ('admin', 'user')),
+    created_at DATETIME DEFAULT GETDATE()
+);
+GO
+
